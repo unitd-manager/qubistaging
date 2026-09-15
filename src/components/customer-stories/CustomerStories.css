@@ -6,3 +6,42 @@
 @media(max-width:1000px){.cs-nav-links,.cs-nav-actions>.cs-btn-light{display:none}.cs-mobile-menu{display:block}.cs-why-grid,.cs-cta-box{grid-template-columns:1fr}.cs-story-content{grid-template-columns:1fr}.cs-story-copy{border-right:0;border-bottom:1px solid var(--line)}.cs-results-grid{grid-template-columns:repeat(3,1fr)}.cs-bridge-box{grid-template-columns:1fr}.cs-hero-metrics{grid-template-columns:1fr 1fr}.cs-hero-metric:nth-child(2){border-right:0}.cs-hero-metric:nth-child(-n+2){border-bottom:1px solid var(--line);padding-bottom:28px;margin-bottom:28px}}
 @media(max-width:760px){.cs-shell{width:min(100% - 24px,1400px)}.cs-nav{padding-left:14px}.cs-nav-actions>.cs-btn-orange{padding:12px 14px}.cs-mobile-links{pointer-events:auto;display:flex;flex-direction:column;gap:16px;width:min(100% - 36px,1180px);margin:8px auto 0;padding:20px;background:var(--paper);border-radius:24px;box-shadow:0 12px 44px rgba(25,19,14,.11);font-weight:750}.cs-section-pad,.cs-why{padding:68px 0}.cs-stories{border-radius:34px 34px 0 0}.cs-story-explorer{grid-template-columns:1fr}.cs-story-nav{border-right:0;border-bottom:1px solid var(--line);flex-direction:row;overflow-x:auto}.cs-story-nav-label{display:none}.cs-story-tab{min-width:230px}.cs-story-copy{padding:34px 25px}.cs-results-panel{padding:34px 25px}.cs-results-grid,.cs-choose-list,.cs-proof-row{grid-template-columns:1fr}.cs-hero-metrics{grid-template-columns:1fr}.cs-hero-metric{border-right:0;border-bottom:1px solid var(--line);padding:24px}.cs-hero-metric:nth-child(-n+2){margin:0;padding-bottom:24px}.cs-hero-metric:last-child{border-bottom:0}.cs-bridge-copy{display:block}.cs-bridge-mark{margin-bottom:16px}.cs-footer-row{display:block}.cs-footer-links{margin-top:15px;flex-wrap:wrap}}
 .cs-nav{transition:transform .25s ease,background .25s ease}.cs-brand{gap:4px}.cs-brand-logo{display:block;width:auto;height:38px;object-fit:contain}.cs-brand small{position:relative;top:7px;color:var(--muted);font-weight:700;font-size:.78rem;letter-spacing:.04em;margin-left:2px;margin-right:6px;white-space:normal;text-align:center;line-height:1.2}.cs-bridge-logo{display:block;width:auto;height:38px;object-fit:contain}.cs-bridge-copy{gap:18px}.cs-bridge-copy > div{transform:translateY(-8px)}.cs-footer{background:var(--paper);padding:48px 0 60px;border-top:1px solid var(--line)}
+
+/* Keep the customer stories sections compact without changing component spacing. */
+.customer-stories-page .cs-hero {
+	padding-top: 80px;
+}
+
+.customer-stories-page .cs-hero-copy {
+	padding-bottom: 28px;
+}
+
+.customer-stories-page .cs-section-pad,
+.customer-stories-page .cs-why {
+	padding-block: 64px;
+}
+
+.customer-stories-page .cs-bridge,
+.customer-stories-page .cs-cta {
+	padding-block: 28px;
+}
+
+.customer-stories-page .cs-footer {
+	padding: 32px 0 40px;
+}
+
+@media (max-width: 760px) {
+	.customer-stories-page .cs-hero {
+		padding-top: 64px;
+	}
+
+	.customer-stories-page .cs-section-pad,
+	.customer-stories-page .cs-why {
+		padding-block: 52px;
+	}
+
+	.customer-stories-page .cs-bridge,
+	.customer-stories-page .cs-cta {
+		padding-block: 22px;
+	}
+}

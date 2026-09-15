@@ -1,4 +1,4 @@
-import qubiLogo from "@/assets/qubi-logo-right.svg";
+import qubiLogo from "@/assets/qubi-logo1.png";
 
 interface NavProps {
   onOpenVideo: () => void;

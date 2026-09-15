@@ -210,7 +210,7 @@
 .qubi-landing .hero {
   position: relative;
   min-height: 930px;
-  padding: 148px 0 78px;
+  padding: 88px 0 32px;
   overflow: hidden;
 }
 
@@ -669,7 +669,7 @@
   display: flex;
   gap: 52px;
   width: max-content;
-  padding: 16px 0;
+  padding: 10px 0;
   animation: qubi-marquee 25s linear infinite;
   font-weight: 900;
   text-transform: uppercase;
@@ -697,7 +697,7 @@
 }
 
 .qubi-landing .section-pad {
-  padding: 130px 0;
+  padding: 72px 0;
 }
 
 .qubi-landing .section-head {
@@ -1825,7 +1825,7 @@
 ===================================================== */
 
 .qubi-landing .cta-wrap {
-  padding: 30px 0 42px;
+  padding: 18px 0 24px;
   background: var(--paper);
 }
 
@@ -1834,7 +1834,7 @@
   border-radius: 44px;
   background: var(--orange);
   color: white;
-  padding: 70px;
+  padding: 48px;
   display: grid;
   place-items: center;
   text-align: center;
@@ -1896,7 +1896,7 @@
 
 .qubi-landing footer {
   background: var(--paper);
-  padding: 48px 0 60px;
+  padding: 32px 0 40px;
   border-top: 1px solid var(--line);
 }
 
@@ -2165,7 +2165,7 @@
   }
 
   .qubi-landing .hero {
-    padding-top: 125px;
+    padding-top: 80px;
   }
 
   .qubi-landing .hero-copy h1 {
@@ -2220,7 +2220,7 @@
   }
 
   .qubi-landing .section-pad {
-    padding: 90px 0;
+    padding: 48px 0;
   }
 
   .qubi-landing .section-head {
@@ -2313,7 +2313,7 @@
   }
 
   .qubi-landing .cta {
-    padding: 50px 22px;
+    padding: 36px 22px;
     min-height: 520px;
   }
 
