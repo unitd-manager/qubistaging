@@ -59,8 +59,6 @@ const App = () => {
           <Routes>
             <Route path="/home" element={<Index />} />
             <Route path="/" element={<Index />} />
-            <Route path="/solutions/use-cases" element={<UseCasesPage />} />
-            <Route path="/solutions/industries" element={<IndustriesPage />} />
             <Route path="/customers" element={<CustomersPage />} />
             <Route path="/pricing" element={<PricingPage />} />
             <Route path="/platform" element={<PlatformPage />} />
