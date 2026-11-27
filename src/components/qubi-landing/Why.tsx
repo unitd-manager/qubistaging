@@ -1,39 +1,55 @@
-const Why = () => {
+import type { ProblemData } from "@/lib/strapi";
+
+interface WhyProps {
+  problem?: ProblemData | null;
+}
+
+const Why = ({ problem }: WhyProps) => {
+  if (!problem || problem.Publish === false) return null;
+
+  const items = problem.problem_items ?? [];
+  const cards = problem.outcome_cards ?? [];
+
   return (
     <section className="why section-pad" id="why">
       <div className="site-shell">
         <div className="manifesto-grid">
+          {/* LEFT */}
           <div className="manifesto-sticky reveal">
-            <div className="eyebrow">Why qubi exists</div>
-            <h2>Modern work runs on <em>too many systems.</em></h2>
-            <p>
-              Enterprises rely on multiple applications, systems, and teams to complete critical processes. Managing
-              these workflows manually leads to delays, errors, and rising operational costs. Qubi Flow Orchestrator
-              provides a centralized platform to automate, monitor, and optimize business processes across
-              departments and systems.
-            </p>
-            <div className="outcome-ribbon">
-              <div className="outcome-card">
-                <strong>Fewer errors</strong>
-                <span>Automate routine tasks to reduce human error and improve process consistency.</span>
+            {problem.eyebrow && <div className="eyebrow">{problem.eyebrow}</div>}
+
+            <h2>
+              {problem.main_title}{" "}
+              {problem.title_highlight && <em>{problem.title_highlight}</em>}
+            </h2>
+
+            {problem.description && <p>{problem.description}</p>}
+
+            {cards.length > 0 && (
+              <div className="outcome-ribbon">
+                {cards.map((card) => (
+                  <div className="outcome-card" key={card.id}>
+                    <strong>{card.title}</strong>
+                    <span>{card.description}</span>
+                  </div>
+                ))}
               </div>
-              <div className="outcome-card">
-                <strong>Faster cycles</strong>
-                <span>Speed up approvals and resource utilization across departments.</span>
-              </div>
-              <div className="outcome-card">
-                <strong>Full visibility</strong>
-                <span>Track workflow execution and performance in real time.</span>
-              </div>
-            </div>
+            )}
           </div>
+
+          {/* RIGHT */}
           <div className="manifesto-lines reveal">
-            <div className="manifesto-line"><div className="num">01</div><h3>Critical processes span many applications and teams.</h3></div>
-            <div className="manifesto-line"><div className="num">02</div><h3>Manual handoffs create delays, errors, and cost.</h3></div>
-            <div className="manifesto-line"><div className="num">03</div><h3>Approvals stall in inboxes, spreadsheets, and chat.</h3></div>
-            <div className="manifesto-line"><div className="num">04</div><h3>Leaders lack real-time visibility into performance.</h3></div>
-            <div className="manifesto-line"><div className="num">05</div><h3>Adding more point tools only deepens the fragmentation.</h3></div>
-            <div className="manifesto-line highlight"><div className="num">06</div><h3>Qubi Flow Orchestrator connects it all in one centralized, governed platform.</h3></div>
+            {items.map((item, i) => (
+              <div
+                className={`manifesto-line${
+                  i === items.length - 1 ? " highlight" : ""
+                }`}
+                key={item.id}
+              >
+                <div className="num">{String(i + 1).padStart(2, "0")}</div>
+                <h3>{item.title}</h3>
+              </div>
+            ))}
           </div>
         </div>
       </div>

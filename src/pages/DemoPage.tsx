@@ -38,7 +38,7 @@ const DemoPage = () => {
   const heroBadge = hero?.attributes.display_type ?? "Product Demo";
   const heroSub = hero?.attributes.description ?? "Watch real AI execution not slides, not a prototype. qubi reading documents, making decisions, and posting to enterprise systems in minutes.";
   const heroCtaLabel = hero?.attributes.internal_link ?? "Book a Live Demo";
-  const heroCtaUrl = hero?.attributes.external_link ?? "https://meetings.hubspot.com/enterprisedemo/qubi-consultation";
+  const heroCtaUrl = hero?.attributes.external_link ?? "https://meetings.hubspot.com/maheshv";
   const capsBadge = capsSection?.attributes.display_type ?? "On-Demand Demos";
   const capsTitle = capsSection?.attributes.section_title ?? "Explore specific capabilities";
   const clips = (clipsData?.data ?? []).map((c) => ({ id: c.id, title: c.attributes.category_title, duration: c.attributes.description_short ?? "", description: c.attributes.description ?? "", highlights: (c.attributes.internal_link ?? "").split("|").filter(Boolean) }));
@@ -76,7 +76,7 @@ const DemoPage = () => {
           </div>
         </div>
       </section>
-      {/* <DemoPreviewSection /> */}
+  {/*    <DemoPreviewSection /> */}
       <section className="py-12 bg-background">
         <div className="container mx-auto px-4 lg:px-8">
           <div className="max-w-3xl mx-auto text-center mb-16">
@@ -104,9 +104,9 @@ const DemoPage = () => {
                     ))}
                   </div>
                 )}
-             <div className="flex items-center gap-2 text-primary text-sm font-medium group-hover:gap-3 transition-all duration-200">
+                <div className="flex items-center gap-2 text-primary text-sm font-medium group-hover:gap-3 transition-all duration-200">
                   <Play size={14} className="fill-primary" />Watch Demo
-                </div> 
+                </div>
               </div>
             ))}
           </div>

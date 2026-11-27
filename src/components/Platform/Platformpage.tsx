@@ -1,246 +1,253 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useNavigate, useOutletContext } from "react-router-dom";
 import "../qubi-landing/qubi-landing.css";
 import "./Platformpage.css";
-import Nav from "../qubi-landing/Nav";
-import QubiFooter from "../qubi-landing/QubiFooter";
-import VideoModal from "../qubi-landing/VideoModal";
 import { useSEO } from "@/hooks/useSEO";
 import { SEOHead } from "@/components/SEOHead";
-import qubiLogo from "@/assets/qubi-logo.png";
-type Capability = {
-  cat: string;
-  tag: string;
-  title: string;
-  text: string;
-  details: string[];
-};
+import {
+  getPageBySlug,
+  pickBlock,
+  isShown,
+  published,
+  mediaSrc,
+  type PageData,
+  type PlatformHeroData,
+  type PlatformStoryData,
+  type PlatformExplorerData,
+  type PlatformFoundationData,
+  type PlatformScaleData,
+  type PlatformBridgeData,
+  type CtaData,
+} from "@/lib/strapi";
 
-const data: Capability[] = [
-  { cat: "Build & Intelligence", tag: "Build", title: "AgentHub / AI Builder", text: "A visual IDE for chat agents, voice agents, and agentic workflows. Design agents with governance guardrails, evaluations, and model fallback built in, then chain them into workflows with variables and versions.", details: ["Chat & voice agents on their own runtime", "Model-agnostic; credentials encrypted at rest", "Skills & MCP servers for external tools", "RAG sources chunked and embedded", "Jobs, queues & triggers on demand or scheduled", "Memory & vaults for encrypted continuity"] },
-  { cat: "Govern & Manage", tag: "Govern", title: "Qubi Platform", text: "Secure authentication, access management, and the launcher for everything. Single sign-on with one directory of people and role-based access applied across the platform.", details: ["Single sign-on with claims kept server-side", "User profiles unified across products", "Roles & permissions granular per product", "Organizations & tenants with isolated data", "Organization units scope what each person sees", "Product catalog & signed licensing"] },
-  { cat: "Build & Intelligence", tag: "Automate", title: "Automation Studio", text: "Low-code, drag-and-drop automation building. Compose end-to-end automations visually without heavy engineering, and hand them off to run on the platform.", details: ["Drag-and-drop builder", "Reusable automation components", "No deep coding required"] },
-  { cat: "Govern & Manage", tag: "Orchestrate", title: "Control Hub", text: "Centralized orchestration and monitoring. Run, schedule, and observe every automation and agent from one operational control plane.", details: ["Centralized orchestration", "Real-time monitoring", "Single pane of control"] },
-  { cat: "Automate & Execute", tag: "Execute", title: "Bot Agents", text: "Digital workers for attended and unattended work. Deploy bots that carry out repetitive, rules-based tasks alongside people or fully in the background.", details: ["Attended & unattended modes", "Repetitive work offloaded", "Scales with demand"] },
-  { cat: "Connect & Orchestrate", tag: "Connect", title: "Integration Hub", text: "Third-party APIs, connections, and data sync. Wire qubi into the systems you already run so work flows between them without manual keying.", details: ["Third-party API connections", "Data sync across systems", "Prebuilt & custom connectors"] },
-  { cat: "Connect & Orchestrate", tag: "Act", title: "Action Hub", text: "Business users act directly on a workflow. Give non-technical teams a place to review, approve, and push work forward without leaving the platform.", details: ["Business-user friendly", "Act directly on live workflows", "Human decisions in the loop"] },
-  { cat: "Discover & Improve", tag: "Discover", title: "Idea Hub", text: "Automation ideas, assessment, and ROI. Capture candidate processes, score them, and prioritize what to automate next by expected return.", details: ["Idea capture & pipeline", "Automation assessment", "ROI prioritization"] },
-  { cat: "Discover & Improve", tag: "Measure", title: "Analytics Hub", text: "Performance dashboards and ROI measurement. Track execution, throughput, and value delivered across the platform from one analytics layer.", details: ["Performance dashboards", "ROI measurement", "Cross-product visibility"] },
-  { cat: "Operate & Support", tag: "Support", title: "Support Hub", text: "Ticketing and incident management. Raise, route, and resolve issues across the platform so operations keep moving.", details: ["Ticketing built in", "Incident management", "Faster resolution"] },
-];
-
-const groups = [
-  "Build & Intelligence",
-  "Automate & Execute",
-  "Connect & Orchestrate",
-  "Govern & Manage",
-  "Discover & Improve",
-  "Operate & Support",
-];
-
+// All content comes from the admin "platform" page; a section without its block is not rendered.
 export default function Platformpage() {
-  useSEO({ title: "Qubi Platform | One Platform Built to Expand", description: "Explore qubi Platform" });
+  const { metadata, jsonLD } = useSEO({ path: "/platform" });
+  const { openVideo } = useOutletContext<{ openVideo: () => void }>();
+  const navigate = useNavigate();
+
+  const [page, setPage] = useState<PageData | null>(null);
+  useEffect(() => {
+    getPageBySlug("platform").then(setPage).catch(console.error);
+  }, []);
+
+  const hero = pickBlock<PlatformHeroData>(page, "acf-sections.platform-hero");
+  const story = pickBlock<PlatformStoryData>(page, "acf-sections.platform-story");
+  const explorer = pickBlock<PlatformExplorerData>(page, "acf-sections.platform-explorer");
+  const foundation = pickBlock<PlatformFoundationData>(page, "acf-sections.platform-foundation");
+  const scale = pickBlock<PlatformScaleData>(page, "acf-sections.platform-scale");
+  const bridge = pickBlock<PlatformBridgeData>(page, "acf-sections.platform-bridge");
+  const cta = pickBlock<CtaData>(page, "acf-sections.qubi-final-cta-section");
+
+  const products = published(explorer?.products);
+  const groups = published(explorer?.categories).map((c) => c.text ?? "");
 
   const [selected, setSelected] = useState(0);
-  const [openGroups, setOpenGroups] = useState<string[]>([data[0].cat]);
-  const [isVideoOpen, setIsVideoOpen] = useState(false);
-const navigate = useNavigate();
-  const selectedItem = data[selected];
+  const [openGroups, setOpenGroups] = useState<string[]>([]);
+  // Open the first product's group once the admin data has loaded.
+  useEffect(() => {
+    setSelected(0);
+    setOpenGroups(products[0]?.category ? [products[0].category] : []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page]);
+
+  const selectedItem = products[selected] ?? products[0];
   const toggleGroup = (group: string) => {
     const isCurrentlyOpen = openGroups.includes(group);
     if (!isCurrentlyOpen) {
-      const firstIndexInGroup = data.findIndex(item => item.cat === group);
+      const firstIndexInGroup = products.findIndex(item => item.category === group);
       if (firstIndexInGroup !== -1) {
         setSelected(firstIndexInGroup);
       }
-      setOpenGroups([group]);        
+      setOpenGroups([group]);
     } else {
-      setOpenGroups([]);             
+      setOpenGroups([]);
     }
   };
-  
+
+  const goTo = (url?: string) => {
+    if (!url) return openVideo();
+    if (url.startsWith("/")) return navigate(url);
+    window.open(url, "_blank", "noopener");
+  };
+
   return (
     <div className="qubi-landing">
-      <SEOHead />
-      <Nav onOpenVideo={() => setIsVideoOpen(true)} />
-      <VideoModal open={isVideoOpen} onClose={() => setIsVideoOpen(false)} />
+      <SEOHead metadata={metadata} jsonLD={jsonLD} />
 
       <div className="platform-page">
-        <header className="platform-hero platform-interior-hero">
-          <div className="platform-shell">
-            <span className="platform-eyebrow">The qubi Platform</span>
-            <h1>One platform. <em>Built to expand.</em></h1>
-            <p>Bring AI agents, automation, orchestration, integrations, human decisions, analytics, and governance into one connected environment — and add capabilities as your operation grows.</p>
-          </div>
-        </header>
+        {hero && (
+          <>
+            <header className="platform-hero platform-interior-hero">
+              <div className="platform-shell">
+                {hero.eyebrow && <span className="platform-eyebrow">{hero.eyebrow}</span>}
+                <h1>{hero.main_title} {hero.title_highlight && <em>{hero.title_highlight}</em>}</h1>
+                {hero.description && <p>{hero.description}</p>}
+              </div>
+            </header>
 
-        <div className="platform-proof">
-          <div className="platform-shell platform-proof-grid">
-            <div><p>A growing platform designed to let teams start where they need and expand without rebuilding the foundation.</p></div>
-            <div><b>One</b><span>shared identity</span></div>
-            <div><b>Flexible</b><span>capability adoption</span></div>
-            <div><b>Connected</b><span>enterprise execution</span></div>
-          </div>
-        </div>
+            <div className="platform-proof">
+              <div className="platform-shell platform-proof-grid">
+                <div><p>{hero.intro_text}</p></div>
+                {published(hero.stats).map((stat) => (
+                  <div key={stat.id}><b>{stat.value}</b><span>{stat.label}</span></div>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
 
-        <section className="platform-section platform-story">
-          <div className="platform-shell platform-story-grid">
-            <div className="platform-story-copy">
-              <span className="platform-eyebrow">How it fits together</span>
-              <h2>Start with what you need. <em>Expand from there.</em></h2>
-              <p>The platform is designed so teams can adopt individual capabilities, connect them through a common foundation, and add more as their automation and AI programs mature.</p>
+        {story && (
+          <section className="platform-section platform-story">
+            <div className="platform-shell platform-story-grid">
+              <div className="platform-story-copy">
+                {story.eyebrow && <span className="platform-eyebrow">{story.eyebrow}</span>}
+                <h2>{story.main_title} {story.title_highlight && <em>{story.title_highlight}</em>}</h2>
+                {story.description && <p>{story.description}</p>}
+              </div>
+              <div className="platform-flow">
+                {published(story.steps).map((step) => (
+                  <div className="platform-flow-row" key={step.id}><b>{step.title}</b><span>{step.description}</span></div>
+                ))}
+              </div>
             </div>
-            <div className="platform-flow">
-              {[
-                ["Sign in", "Move across the platform through a shared identity and access model."],
-                ["Adopt", "Begin with the capability that solves the immediate operational need."],
-                ["Connect", "Bring agents, automations, systems, data, and human decisions into the same operating environment."],
-                ["Govern", "Manage users, roles, permissions, organizations, and access from a shared foundation."],
-                ["Expand", "Add new platform capabilities as teams, workflows, and use cases grow."],
-              ].map(([title, text]) => (
-                <div className="platform-flow-row" key={title}><b>{title}</b><span>{text}</span></div>
-              ))}
-            </div>
-          </div>
-        </section>
+          </section>
+        )}
 
-        <section className="platform-section platform-explore-section" id="explore">
-          <div className="platform-shell">
-            <div className="platform-head">
-              <span className="platform-eyebrow">Explore the Platform</span>
-              <h2>Explore qubi by <em>capability.</em></h2>
-              <p>Select a capability area on the left to explore the products and functions available across the platform.The structure can continue to grow as new capabilities are introduced.</p>
-            </div>
-            <div className="platform-explorer">
-              <aside className="platform-capability-side">
-                <div className="platform-side-label">Platform capabilities</div>
-                {groups.map((group) => {
-                  const matches = data.map((item, index) => ({ item, index })).filter(({ item }) => item.cat === group);
-                  const isOpen = openGroups.includes(group);
-                  return (
-                    <div className={`platform-capability-group ${isOpen? "open" : ""}`} key={group}>
-                      <button type="button" className="platform-group-toggle" onClick={() => toggleGroup(group)}><span>{group}</span><span className="platform-chev">›</span></button>
-                      {isOpen && (
-                        <div className="platform-group-items">
-                          {matches.map(({ item, index }) => (
-                            <button type="button" key={item.title} className={`platform-cap-item ${index === selected? "active" : ""}`} onClick={() => setSelected(index)}>{item.title}</button>
-                          ))}
-                        </div>
-                      )}
+        {explorer && selectedItem && (
+          <section className="platform-section platform-explore-section" id="explore">
+            <div className="platform-shell">
+              <div className="platform-head">
+                {explorer.eyebrow && <span className="platform-eyebrow">{explorer.eyebrow}</span>}
+                <h2>{explorer.main_title} {explorer.title_highlight && <em>{explorer.title_highlight}</em>}</h2>
+                {explorer.description && <p>{explorer.description}</p>}
+              </div>
+              <div className="platform-explorer">
+                <aside className="platform-capability-side">
+                  <div className="platform-side-label">{explorer.sidebar_label}</div>
+                  {groups.map((group) => {
+                    const matches = products.map((item, index) => ({ item, index })).filter(({ item }) => item.category === group);
+                    const isOpen = openGroups.includes(group);
+                    return (
+                      <div className={`platform-capability-group ${isOpen? "open" : ""}`} key={group}>
+                        <button type="button" className="platform-group-toggle" onClick={() => toggleGroup(group)}><span>{group}</span><span className="platform-chev">›</span></button>
+                        {isOpen && (
+                          <div className="platform-group-items">
+                            {matches.map(({ item, index }) => (
+                              <button type="button" key={item.id} className={`platform-cap-item ${index === selected? "active" : ""}`} onClick={() => setSelected(index)}>{item.title}</button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </aside>
+                <article className="platform-capability-detail">
+                  <div>
+                    <div className="platform-detail-over">{selectedItem.category} · {selectedItem.tag}</div>
+                    <h3>{selectedItem.title}</h3>
+                    <p>{selectedItem.description}</p>
+                    <div className="platform-detail-heading">{explorer.details_heading}</div>
+                    <div className="platform-detail-list">
+                      {published(selectedItem.capabilities).map((detail) => <div className="platform-detail" key={detail.id}>{detail.text}</div>)}
                     </div>
-                  );
-                })}
-              </aside>
-              <article className="platform-capability-detail">
-                <div>
-                  <div className="platform-detail-over">{selectedItem.cat} · {selectedItem.tag}</div>
-                  <h3>{selectedItem.title}</h3>
-                  <p>{selectedItem.text}</p>
-                  <div className="platform-detail-heading">Key capabilities</div>
-                  <div className="platform-detail-list">
-                    {selectedItem.details.map((detail) => <div className="platform-detail" key={detail}>{detail}</div>)}
                   </div>
-                </div>
-                <div className="platform-detail-foot">
-                  <span>Part of the connected qubi platform ecosystem</span>
-                 
-<span className="platform-foot-brand">
-    <img src={qubiLogo} alt="qubi" className="platform-foot-logo" />
-    Platform
-  </span>
-
-
-
-                </div>
-              </article>
+                  <div className="platform-detail-foot">
+                    <span>{explorer.footer_text}</span>
+                    <span className="platform-foot-brand">
+                      {mediaSrc(explorer.footer_logo) && (
+                        <img src={mediaSrc(explorer.footer_logo)} alt={explorer.footer_logo?.alternativeText ?? ""} className="platform-foot-logo" />
+                      )}
+                      {explorer.footer_brand}
+                    </span>
+                  </div>
+                </article>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
-        <section className="platform-section platform-foundation">
-          <div className="platform-shell">
-            <div className="platform-head platform-head-center">
-              <span className="platform-eyebrow">Platform Foundation</span>
-              <h2>The layers that keep everything <em>connected.</em></h2>
-              <p>The platform is more than a catalog of products. Shared intelligence, identity, governance, and operational control give each capability a common foundation.</p>
+        {foundation && (
+          <section className="platform-section platform-foundation">
+            <div className="platform-shell">
+              <div className="platform-head platform-head-center">
+                {foundation.eyebrow && <span className="platform-eyebrow">{foundation.eyebrow}</span>}
+                <h2>{foundation.main_title} {foundation.title_highlight && <em>{foundation.title_highlight}</em>}</h2>
+                {foundation.description && <p>{foundation.description}</p>}
+              </div>
+              <div className="platform-foundation-grid">
+                {published(foundation.cards).map((card) => (
+                  <article className={`platform-foundation-card ${card.dark ? "dark" : ""}`} key={card.id}>
+                    {card.eyebrow && <span className="platform-eyebrow">{card.eyebrow}</span>}
+                    <h3>{card.title}</h3>
+                    <p>{card.description}</p>
+                    <div className="platform-mini">
+                      {published(card.points).map((point) => (
+                        <div key={point.id}><span>{point.label}</span>{point.value}</div>
+                      ))}
+                    </div>
+                  </article>
+                ))}
+              </div>
             </div>
-            <div className="platform-foundation-grid">
-              <article className="platform-foundation-card dark">
-                <span className="platform-eyebrow">Intelligence & Agent Foundation</span>
-                <h3>AgentHub / AI Builder</h3>
-                <p>A visual environment for chat agents, voice agents, and agentic workflows, with governance guardrails, evaluations, model fallback, RAG, tools, jobs, queues, triggers, memory, and encrypted continuity.</p>
-                <div className="platform-mini">
-                  <div><span>Models</span>Model-agnostic execution</div>
-                  <div><span>Knowledge</span>RAG sources + retrieval</div>
-                  <div><span>Tools</span>Skills + MCP servers</div>
-                  <div><span>Operations</span>Jobs, queues + triggers</div>
-                </div>
-              </article>
-              <article className="platform-foundation-card">
-                <span className="platform-eyebrow">Identity & Governance Foundation</span>
-                <h3>Qubi Platform</h3>
-                <p>Secure authentication, access management, and the launcher for the platform — one directory of people with role-based access and tenant-aware governance.</p>
-                <div className="platform-mini">
-                  <div><span>Identity</span>OpenID Connect + OAuth 2.0</div>
-                  <div><span>Access</span>Roles + permissions</div>
-                  <div><span>Structure</span>Organizations + tenants</div>
-                  <div><span>Catalog</span>Products + licensing</div>
-                </div>
-              </article>
-            </div>
-          </div>
-        </section>
+          </section>
+        )}
 
-        <section className="platform-section platform-scale">
-          <div className="platform-shell platform-scale-grid">
-            <div>
-              <span className="platform-eyebrow">Designed to Grow</span>
-              <h2>Not a fixed suite.<br /><em>An expandable platform.</em></h2>
-              <p>qubi does not need to be defined by a fixed number of products. New capabilities can join the same ecosystem while the customer experience — identity, governance, connections, and operations — stays consistent.</p>
+        {scale && (
+          <section className="platform-section platform-scale">
+            <div className="platform-shell platform-scale-grid">
+              <div>
+                {scale.eyebrow && <span className="platform-eyebrow">{scale.eyebrow}</span>}
+                <h2>{scale.main_title}{scale.title_highlight && <><br /><em>{scale.title_highlight}</em></>}</h2>
+                {scale.description && <p>{scale.description}</p>}
+              </div>
+              <div className="platform-ladder">
+                {published(scale.steps).map((step) => (
+                  <div className="platform-rung" key={step.id}><b>{step.number}</b><div><strong>{step.title}</strong><span>{step.description}</span></div></div>
+                ))}
+              </div>
             </div>
-            <div className="platform-ladder">
-              {[
-                ["01", "Start focused", "Adopt the capability that addresses the immediate need."],
-                ["02", "Connect the work", "Link enterprise systems, agents, automation, and people."],
-                ["03", "Govern centrally", "Apply shared identity, roles, access, and operational visibility."],
-                ["04", "Expand continuously", "Add capabilities and use cases without redesigning the platform foundation."],
-              ].map(([number, title, text]) => (
-                <div className="platform-rung" key={number}><b>{number}</b><div><strong>{title}</strong><span>{text}</span></div></div>
-              ))}
-            </div>
-          </div>
-        </section>
+          </section>
+        )}
 
-
-        <section className="platform-section platform-bridge">
-          <div className="platform-shell platform-bridge-grid">
-            <div>
-              <span className="platform-eyebrow">Platform + Solutions</span>
-              <h2>See what the platform can put to work.</h2>
-              <p>The Platform page explains what qubi is made of. The Solutions page shows how those capabilities come together across real workflows and industries.</p>
+        {bridge && (
+          <section className="platform-section platform-bridge">
+            <div className="platform-shell platform-bridge-grid">
+              <div>
+                {bridge.eyebrow && <span className="platform-eyebrow">{bridge.eyebrow}</span>}
+                <h2>{bridge.main_title}</h2>
+                {bridge.description && <p>{bridge.description}</p>}
+              </div>
+              <div className="platform-bridge-actions">
+                {isShown(bridge.button) && (
+                  <button className="btn platform-orange" onClick={() => goTo(bridge.button?.url)}>
+                    {bridge.button?.label}
+                  </button>
+                )}
+                {isShown(bridge.secondary_button) && (
+                  <a className="platform-btn platform-watch platform-bridge-watch" onClick={() => goTo(bridge.secondary_button?.url)}>
+                    {bridge.secondary_button?.label}
+                  </a>
+                )}
+              </div>
             </div>
-            <div className="platform-bridge-actions">
-             <button 
-  className="btn platform-orange" 
-  onClick={() => navigate("/solutions")}
->
-  Explore Solutions →
-</button>
- <a className="platform-btn platform-watch platform-bridge-watch" onClick={() => setIsVideoOpen(true)}>Watch the Demo</a>
-            </div>
-          </div>
-        </section>
+          </section>
+        )}
 
-        
-        <section className="platform-cta" id="demo">
-          <div className="platform-shell">
-            <h2>Build from where you are.</h2>
-            <p>Explore the qubi platform with your current workflows in mind, then expand the environment as your automation and AI needs grow.</p>
-            <a className="platform-btn platform-orange" href="https://meetings.hubspot.com/enterprisedemo/qubi-consultation" target="_blank">Book a Platform Walkthrough →</a>
-          </div>
-        </section>
+        {cta && (
+          <section className="platform-cta" id="demo">
+            <div className="platform-shell">
+              <h2>{cta.main_title}</h2>
+              {cta.description && <p>{cta.description}</p>}
+              {isShown(cta.button) && (
+                <a className="platform-btn platform-orange" href={cta.button?.url} target="_blank" rel="noopener noreferrer">
+                  {cta.button?.label}
+                </a>
+              )}
+            </div>
+          </section>
+        )}
       </div>
-      <QubiFooter />
     </div>
   );
 }
