@@ -1,4 +1,4 @@
-import type { EnterpriseData } from "@/lib/strapi";
+import { mediaSrc, type EnterpriseData } from "@/lib/strapi";
 
 interface EnterpriseProps {
   enterprise: EnterpriseData | null;
@@ -62,7 +62,7 @@ const Enterprise = ({ enterprise, onOpenVideo }: EnterpriseProps) => {
                     key={clip.id ?? clip.url}
                   >
                     <img
-                      src={clip.url}
+                      src={mediaSrc(clip)}
                       alt={clip.alternativeText || `qubi enterprise workflow ${index + 1}`}
                     />
                   </div>

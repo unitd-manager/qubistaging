@@ -1,4 +1,4 @@
-import type { FooterData, FooterLink } from "@/lib/strapi";
+import { mediaSrc, type FooterData, type FooterLink } from "@/lib/strapi";
 
 interface FooterProps {
   footer: FooterData | null;
@@ -33,7 +33,7 @@ const QubiFooter = ({ footer }: FooterProps) => {
               <div className="brand-logo-wrap">
                 {footer.logo?.url && (
                   <img
-                    src={footer.logo.url}
+                    src={mediaSrc(footer.logo)}
                     alt={footer.logo.alternativeText || "qubi"}
                     className="brand-mark"
                   />
@@ -43,7 +43,7 @@ const QubiFooter = ({ footer }: FooterProps) => {
                   <span>{footer.powered_by_label}</span>
                   {footer.powered_by_logo?.url && (
                     <img
-                      src={footer.powered_by_logo.url}
+                      src={mediaSrc(footer.powered_by_logo)}
                       alt={footer.powered_by_logo.alternativeText || "qBotica"}
                       className="qbotica-wordmark"
                     />

@@ -1,4 +1,4 @@
-import type { ProofData } from "@/lib/strapi";
+import { mediaSrc, type ProofData } from "@/lib/strapi";
 
 interface ProofProps {
   proof: ProofData | null;
@@ -60,7 +60,7 @@ const Proof = ({ proof }: ProofProps) => {
             <div className="cs-bridge-copy">
               {proof.bridge_logo?.url && (
                 <img
-                  src={proof.bridge_logo.url}
+                  src={mediaSrc(proof.bridge_logo)}
                   alt={proof.bridge_logo.alternativeText || ""}
                   className="cs-bridge-logo"
                 />

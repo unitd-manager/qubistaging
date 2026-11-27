@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import type { HeaderData } from "@/lib/strapi";
+import { mediaSrc, type HeaderData } from "@/lib/strapi";
 
 interface NavProps {
   header: HeaderData | null;
@@ -73,7 +73,7 @@ const Nav = ({ header, onOpenVideo }: NavProps) => {
             <div className="brand-logo-wrap">
               {header.logo?.url && (
                 <img
-                  src={header.logo.url}
+                  src={mediaSrc(header.logo)}
                   alt={header.logo.alternativeText || "qubi"}
                   className="brand-mark"
                 />
@@ -83,7 +83,7 @@ const Nav = ({ header, onOpenVideo }: NavProps) => {
                 <span className="powered-label">{header.powered_by_label}</span>
                 {header.powered_by_logo?.url && (
                   <img
-                    src={header.powered_by_logo.url}
+                    src={mediaSrc(header.powered_by_logo)}
                     alt={header.powered_by_logo.alternativeText || "qBotica"}
                     className="qbotica-wordmark"
                   />
@@ -106,9 +106,11 @@ const Nav = ({ header, onOpenVideo }: NavProps) => {
           </div>
 
           <div className="nav-actions">
-            <button className="nav-watch" onClick={onOpenVideo}>
-              {header.watch_button_label}
-            </button>
+            {header.watch_button_label && (
+              <button className="nav-watch" onClick={onOpenVideo}>
+                {header.watch_button_label}
+              </button>
+            )}
             {header.cta_label && (
               <a
                 className="btn btn-orange"
@@ -141,15 +143,17 @@ const Nav = ({ header, onOpenVideo }: NavProps) => {
               {link.label}
             </a>
           ))}
-          <button
-            className="nav-watch"
-            onClick={() => {
-              setIsMobileOpen(false);
-              onOpenVideo();
-            }}
-          >
-            {header.watch_button_label}
-          </button>
+          {header.watch_button_label && (
+            <button
+              className="nav-watch"
+              onClick={() => {
+                setIsMobileOpen(false);
+                onOpenVideo();
+              }}
+            >
+              {header.watch_button_label}
+            </button>
+          )}
           {header.cta_label && (
             <a
               className="btn btn-orange"

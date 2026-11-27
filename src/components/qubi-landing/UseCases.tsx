@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { UseCasesData } from "@/lib/strapi";
+import { mediaSrc, type UseCasesData } from "@/lib/strapi";
 
 interface UseCasesProps {
   useCases: UseCasesData | null;
@@ -57,7 +57,7 @@ const UseCases = ({ useCases }: UseCasesProps) => {
               <div className="integration-core">
                 {useCases.core_logo?.url && (
                   <img
-                    src={useCases.core_logo.url}
+                    src={mediaSrc(useCases.core_logo)}
                     alt={useCases.core_logo.alternativeText || ""}
                   />
                 )}
